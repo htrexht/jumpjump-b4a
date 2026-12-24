@@ -1,0 +1,25 @@
+﻿name: b4a
+on: [push, workflow_dispatch]
+jobs:
+  b4a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: yzctzl/blutter4all
+          path: b4a
+      - name: deps
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build pkg-config libicu-dev libcapstone-dev && pip install "lief>=1.0,<1.1" requests
+      - name: prepare
+        run: |
+          mkdir -p b4a/input/Frameworks/App.framework b4a/input/Frameworks/Flutter.framework
+          cp bin/App b4a/input/Frameworks/App.framework/App
+          cp bin/Flutter b4a/input/Frameworks/Flutter.framework/Flutter
+      - name: analyze
+        run: cd b4a && python3 b4a.py input out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jumpjump-b4a
+          path: b4a/out
+          if-no-files-found: error
