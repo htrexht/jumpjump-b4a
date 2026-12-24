@@ -1,0 +1,16 @@
+﻿name: rc
+on: [workflow_dispatch]
+jobs:
+  rc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: pip install cryptography
+      - name: fetch
+        run: python3 rc.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jumpjump-rc
+          path: out
+          if-no-files-found: error
